@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şeker Günlüğü</title>
+    <style>
+        :root {
+            /* Hafif Mor ve Hafif Pembe Pastel Renk Paleti */
+            --color1: #4a374e; /* Göz Yormayan Koyu Mürdüm (Yazılar İçin) */
+            --color2: #6c4b7d; /* Hafif Mat Mor */
+            --color3: #a384b8; /* Açık Pastel Eflatun */
+            --color4: #f7bccc; /* Hafif Pudra Pembe */
+            --color5: #fce4ec; /* Çok Açık Gül Pembe */
+            
+            /* Pürüzsüz Cam Ayarları */
+            --glass-bg: rgba(255, 253, 255, 0.8); 
+            --glass-border: rgba(255, 255, 255, 0.9); 
+            --input-bg: rgba(108, 75, 125, 0.04); /* Çerçevesiz Soft Gömülü Alan */
+            
+            --color-normal: #007aff; /* iOS Güvenli Mavi */
+            --color-alert: #ff3b30;   /* iOS Uyarı Kırmızısı */
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        
+        /* Arka Planda Yumuşak ve Hafif Pembe-Mor Renk Geçişleri */
+        body { 
+            background: radial-gradient(circle at 15% 15%, #f9f0fa 0%, #fcf0f5 100%), 
+                        linear-gradient(135deg, #f2e2f7 0%, var(--color5) 100%);
+            background-attachment: fixed;
+            color: var(--color1); 
+            padding: 15px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 650px; width: 100%; }
+        
+        header { text-align: center; margin-bottom: 20px; }
+        header h1 { color: var(--color1); font-size: 20px; margin-bottom: 3px; font-weight: 700; letter-spacing: -0.5px; }
+        header p { color: var(--color2); font-size: 12px; font-weight: 500; opacity: 0.8; }
+        
+        /* Pürüzsüz Kavisler ve Hafif Mor-Pembe Tonlarında Yumuşak İpeksi Gölgeler */
+        .glass-card { 
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 22px; 
+            padding: 20px; 
+            border: 1.5px solid var(--glass-border); 
+            margin-bottom: 20px; 
+            
+            /* Sağ üst ve sol alta doğru duman gibi dağılan hafif gölgeler */
+            box-shadow: 
+                5px -5px 20px rgba(108, 75, 125, 0.02), 
+                -10px 15px 30px rgba(163, 132, 184, 0.07),
+                -2px 2px 5px rgba(108, 75, 125, 0.01);
+            
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                7px -7px 25px rgba(108, 75, 125, 0.04), 
+                -14px 20px 40px rgba(163, 132, 184, 0.14);
+        }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .full-width { grid-column: span 2; }
+        
+        label { font-size: 11px; font-weight: 600; margin-bottom: 5px; color: var(--color2); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        /* Çerçevesiz, Pürüzsüz Giriş Alanları */
+        input, select { 
+            padding: 12px; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 13px; 
+            outline: none; 
+            background: var(--input-bg); 
+            color: var(--color1);
+            font-weight: 500;
+            transition: all 0.3s ease; 
+        }
+        input:focus, select:focus { 
+            background: #ffffff; 
+            box-shadow: 0 0 0 2px rgba(163, 132, 184, 0.3), 0 4px 12px rgba(108, 75, 125, 0.04);
+        }
+        
+        /* Yumuşak Mor ve Pembe Geçişli Buton */
+        button { 
+            background: linear-gradient(135deg, var(--color2), var(--color3), var(--color4));
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 14px; 
+            font-size: 14px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            width: 100%; 
+            box-shadow: 0 5px 15px rgba(108, 75, 125, 0.12);
+        }
+        button:hover { background: linear-gradient(135deg, var(--color1), var(--color2), var(--color3)); box-shadow: 0 8px 22px rgba(163, 132, 184, 0.25); }
+        
+        /* Minimal Çerçevesiz Canlı Bilgi Kartı */
+        .live-card { 
+            background: rgba(163, 132, 184, 0.06); 
+            border-radius: 14px; 
+            padding: 14px; 
+            margin-bottom: 5px; 
+        }
+        .live-card-title { font-size: 11px; font-weight: 700; color: var(--color1); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .live-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .live-meal { background: #ffffff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 6px rgba(108, 75, 125, 0.02); }
+        .live-meal-title { font-size: 10px; font-weight: bold; color: var(--color2); margin-bottom: 3px; opacity: 0.8; }
+        .live-meal-vals { font-size: 13px; font-weight: bold; }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+        .stats-box { background: #ffffff; padding: 12px; border-radius: 14px; text-align: center; box-shadow: 0 2px 6px rgba(108, 75, 125, 0.02); }
+        .stats-num { font-size: 20px; font-weight: 700; margin-top: 4px; }
+        
+        .section-title { font-size: 14px; font-weight: 600; margin: 20px 0 10px 0; color: var(--color1); display: flex; justify-content: space-between; align-items: center; padding: 0 5px; }
+        .btn-clear { background: rgba(229, 62, 62, 0.06); color: #c53030; padding: 5px 12px; font-size: 11px; width: auto; border-radius: 8px; border: none; font-weight: 500; cursor: pointer; }
+        
+        /* Çerçevesiz Minimal Rapor Tablosu */
+        .table-container { overflow-x: auto; margin-top: 5px; }
+        table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; }
+        th { color: var(--color1); font-weight: 700; padding: 12px 10px; border-bottom: 2px solid rgba(163, 132, 184, 0.25); font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+        td { padding: 12px 10px; border-bottom: 1px solid rgba(108, 75, 125, 0.04); background: transparent; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        
+        .status-normal { color: var(--color-normal); }
+        .status-alert { color: var(--color-alert); }
+        .status-none { color: var(--color2); opacity: 0.6; font-weight: normal; }
+        .no-data { text-align: center; color: var(--color2); padding: 25px; font-style: italic; font-size: 12px; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🌸 Şeker Günlüğü</h1>
+        <p>Soft Pastel Lilac & Pink Dream Serisi</p>
+    </header>
+
+    <div class="glass-card">
+        <div class="form-group" style="margin-bottom: 10px;">
+            <label for="stats-filter">Ortalama Rapor Dönemi</label>
+            <select id="stats-filter" onchange="istatistikleriHesapla()">
+                <option value="all">Tüm Zamanlar</option>
+                <option value="7">Son 7 Gün (Haftalık)</option>
+                <option value="30">Son 30 Gün (Aylık)</option>
+                <option value="90">Son 90 Gün (3 Aylık)</option>
+            </select>
+        </div>
+        <div class="stats-grid">
+            <div class="stats-box">
+                <div style="font-size: 11px; font-weight: 600; color: var(--color2);">AÇLIK ORTALAMASI</div>
+                <div id="avg-ac" class="stats-num status-none">-</div>
+            </div>
+            <div class="stats-box">
+                <div style="font-size: 11px; font-weight: 600; color: var(--color2);">TOKLUK ORTALAMASI</div>
+                <div id="avg-tok" class="stats-num status-none">-</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="date">Tarih Seçimi</label>
+                <input type="date" id="date" onchange="seciliTarihDegerleriniGoster()">
+            </div>
+            
+            <div class="full-width" id="live-card-container">
+                <div class="live-card">
+                    <div class="live-card-title" id="live-card-date-label">Seçili Tarihteki Kayıtlar</div>
+                    <div class="live-grid" id="live-card-content"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Sabah (Aç)</label>
+                <input type="number" id="sabah_ac" placeholder="mg/dL">
+            </div>
+            <div class="form-group">
+                <label>Sabah (Tok)</label>
+                <input type="number" id="sabah_tok" placeholder="mg/dL">
+            </div>
+            
+            <div class="form-group">
+                <label>Öğle (Aç)</label>
+                <input type="number" id="ogle_ac" placeholder="mg/dL">
+            </div>
+            <div class="form-group">
+                <label>Öğle (Tok)</label>
+                <input type="number" id="ogle_tok" placeholder="mg/dL">
+            </div>
+            
+            <div class="form-group">
+                <label>Akşam (Aç)</label>
+                <input type="number" id="aksam_ac" placeholder="mg/dL">
+            </div>
+            <div class="form-group">
+                <label>Akşam (Tok)</label>
+                <input type="number" id="aksam_tok" placeholder="mg/dL">
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="note">Notlar</label>
+                <input type="text" id="note" placeholder="Not ekleyin...">
+            </div>
+        </div>
+        <button onclick="kaydet()">Kaydet / Güncelle</button>
+    </div>
+
+    <div class="section-title">
+        <span>📋 Geçmiş Tablonuz</span>
+        <button class="btn-clear" onclick="verileriTemizle()">Tümünü Sil</button>
+    </div>
+    
+    <div class="glass-card" style="padding: 8px 12px;">
+        <div class="table-container">
+            <table id="data-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2">Tarih</th>
+                        <th colspan="2">Sabah</th>
+                        <th colspan="2">Öğle</th>
+                        <th colspan="2">Akşam</th>
+                        <th rowspan="2">Not</th>
+                    </tr>
+                    <tr>
+                        <th>Aç</th>
+                        <th>Tok</th>
+                        <th>Aç</th>
+                        <th>Tok</th>
+                        <th>Aç</th>
+                        <th>Tok</th>
+                    </tr>
+                </thead>
+                <tbody id="table-rows"></tbody>
+            </table>
+            <div id="no-data-msg" class="no-data">Henüz kaydedilmiş veri yok.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('date').valueAsDate = new Date();
+
+    window.onload = function() {
+        tabloyuYenile();
+        seciliTarihDegerleriniGoster();
+        istatistikleriHesapla();
+    };
+
+    function formatliTarihAl(dateString) {
+        if(!dateString) return '';
+        const d = new Date(dateString);
+        return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+    }
+
+    function renkSinifiBul(deger, tur) {
+        if (deger === '-' || deger === '') return 'status-none';
+        const num = Number(deger);
+        if (isNaN(num)) return 'status-none';
+        
+        if (tur === 'ac') {
+            return (num >= 70 && num <= 100) ? 'status-normal' : 'status-alert';
+        } else if (tur === 'tok') {
+            return (num >= 70 && num <= 140) ? 'status-normal' : 'status-alert';
+        }
+        return 'status-none';
+    }
+
+    function seciliTarihDegerleriniGoster() {
+        const dateInput = document.getElementById('date').value;
+        const formatliTarih = formatliTarihAl(dateInput);
+        
+        document.getElementById('live-card-date-label').innerText = `📅 ${formatliTarih} Kayıtları`;
+        
+        let mevcutVeriler = JSON.parse(localStorage.getItem('akilliSekerTakip')) || [];
+        const kayit = mevcutVeriler.find(item => item.tarih === formatliTarih);
+        const contentDiv = document.getElementById('live-card-content');
+        
+        if(kayit) {
+            contentDiv.innerHTML = `
+                <div class="live-meal">
+                    <div class="live-meal-title">Sabah</div>
+                    <div class="live-meal-vals">
+                        <span class="${renkSinifiBul(kayit.sabah_ac, 'ac')}">${kayit.sabah_ac}</span> / 
+                        <span class="${renkSinifiBul(kayit.sabah_tok, 'tok')}">${kayit.sabah_tok}</span>
+                    </div>
+                </div>
+                <div class="live-meal">
+                    <div class="live-meal-title">Öğle</div>
+                    <div class="live-meal-vals">
+                        <span class="${renkSinifiBul(kayit.ogle_ac, 'ac')}">${kayit.ogle_ac}</span> / 
+                        <span class="${renkSinifiBul(kayit.ogle_tok, 'tok')}">${kayit.ogle_tok}</span>
+                    </div>
+                </div>
+                <div class="live-meal">
+                    <div class="live-meal-title">Akşam</div>
+                    <div class="live-meal-vals">
+                        <span class="${renkSinifiBul(kayit.aksam_ac, 'ac')}">${kayit.aksam_ac}</span> / 
+                        <span class="${renkSinifiBul(kayit.aksam_tok, 'tok')}">${kayit.aksam_tok}</span>
+                    </div>
+                </div>
+                <div style="grid-column: span 3; text-align: left; font-size: 11px; color: var(--color1); margin-top: 5px; font-style: italic;">
+                    <strong>Not:</strong> ${kayit.not || '-'}
+                </div>
+            `;
+        } else {
+            contentDiv.innerHTML = `
+                <div style="grid-column: span 3; color: var(--color2); font-size: 12px; font-style: italic; padding: 3px 0;">
+                    Bu tarihte henüz bir kayıt yok.
+                </div>
+            `;
+        }
+    }
+
+    function parseDate(tarihStr) {
+        const parts = tarihStr.split('.');
+        return new Date(parts[2], parts[1] - 1, parts[0]);
+    }
+
+    function istatistikleriHesapla() {
+        const filtre = document.getElementById('stats-filter').value;
+        const mevcutVeriler = JSON.parse(localStorage.getItem('akilliSekerTakip')) || [];
+        
+        let toplamAc = 0, acAdet = 0;
+        let toplamTok = 0, tokAdet = 0;
+        
+        const bugun = new Date();
+        
+        mevcutVeriler.forEach(veri => {
+            let dahilEt = true;
+            if (filtre !== 'all') {
+                const veriTarihi = parseDate(veri.tarih);
+                const zamanFarki = bugun - veriTarihi;
+                const gunFarki = zamanFarki / (1000 * 60 * 60 * 24);
+                if (gunFarki > Number(filtre) || gunFarki < 0) dahilEt = false;
+            }
+            
+            if (dahilEt) {
+                ['sabah_ac', 'ogle_ac', 'aksam_ac'].forEach(k => {
+                    if(veri[k] && veri[k] !== '-') { toplamAc += Number(veri[k]); acAdet++; }
+                });
+                ['sabah_tok', 'ogle_tok', 'aksam_tok'].forEach(k => {
+                    if(veri[k] && veri[k] !== '-') { toplamTok += Number(veri[k]); tokAdet++; }
+                });
+            }
+        });
+        
+        const avgAcDiv = document.getElementById('avg-ac');
+        const avgTokDiv = document.getElementById('avg-tok');
+        
+        if (acAdet > 0) {
+            const ortAc = Math.round(toplamAc / acAdet);
+            avgAcDiv.innerText = ortAc + " mg/dL";
+            avgAcDiv.className = "stats-num " + renkSinifiBul(ortAc, 'ac');
+        } else {
+            avgAcDiv.innerText = "-";
+            avgAcDiv.className = "stats-num status-none";
+        }
+        
+        if (tokAdet > 0) {
+            const ortTok = Math.round(toplamTok / tokAdet);
+            avgTokDiv.innerText = ortTok + " mg/dL";
+            avgTokDiv.className = "stats-num " + renkSinifiBul(ortTok, 'tok');
+        } else {
+            avgTokDiv.innerText = "-";
+            avgTokDiv.className = "stats-num status-none";
+        }
+    }
+
+    function kaydet() {
+        const dateInput = document.getElementById('date').value;
+        if(!dateInput) { alert("Lütfen tarih seçin!"); return; }
+
+        const formatliTarih = formatliTarihAl(dateInput);
+
+        const inputSabahAc = document.getElementById('sabah_ac').value;
+        const inputSabahTok = document.getElementById('sabah_tok').value;
+        const inputOgleAc = document.getElementById('ogle_ac').value;
+        const inputOgleTok = document.getElementById('ogle_tok').value;
+        const inputAksamAc = document.getElementById('aksam_ac').value;
+        const inputAksamTok = document.getElementById('aksam_tok').value;
+        const inputNot = document.getElementById('note').value;
+
+        let mevcutVeriler = JSON.parse(localStorage.getItem('akilliSekerTakip')) || [];
+        const ayniTarihIndex = mevcutVeriler.findIndex(item => item.tarih === formatliTarih);
+
+        if(ayniTarihIndex > -1) {
+            if(inputSabahAc) mevcutVeriler[ayniTarihIndex].sabah_ac = inputSabahAc;
+            if(inputSabahTok) mevcutVeriler[ayniTarihIndex].sabah_tok = inputSabahTok;
+            if(inputOgleAc) mevcutVeriler[ayniTarihIndex].ogle_ac = inputOgleAc;
+            if(inputOgleTok) mevcutVeriler[ayniTarihIndex].ogle_tok = inputOgleTok;
+            if(inputAksamAc) mevcutVeriler[ayniTarihIndex].aksam_ac = inputAksamAc;
+            if(inputAksamTok) mevcutVeriler[ayniTarihIndex].aksam_tok = inputAksamTok;
+            if(inputNot) mevcutVeriler[ayniTarihIndex].not = inputNot;
+        } else {
+            const yeniVeri = {
+                tarih: formatliTarih,
+                sabah_ac: inputSabahAc || '-',
+                sabah_tok: inputSabahTok || '-',
+                ogle_ac: inputOgleAc || '-',
+                ogle_tok: inputOgleTok || '-',
+                aksam_ac: inputAksamAc || '-',
+                aksam_tok: inputAksamTok || '-',
+                not: inputNot || '-'
+            };
+            mevcutVeriler.push(yeniVeri);
+        }
+
+        mevcutVeriler.sort((a, b) => {
+            const dateA = a.tarih.split('.').reverse().join('-');
+            const dateB = b.tarih.split('.').reverse().join('-');
+            return new Date(dateB) - new Date(dateA);
+        });
+
+        localStorage.setItem('akilliSekerTakip', JSON.stringify(mevcutVeriler));
+        
+        const inputs = document.querySelectorAll('.form-grid input:not([type="date"])');
+        inputs.forEach(input => input.value = '');
+        
+        tabloyuYenile();
+        seciliTarihDegerleriniGoster();
+        istatistikleriHesapla();
+    }
+
+    function tabloyuYenile() {
+        const mevcutVeriler = JSON.parse(localStorage.getItem('akilliSekerTakip')) || [];
+        const tbody = document.getElementById('table-rows');
+        const noDataMsg = document.getElementById('no-data-msg');
+        const table = document.getElementById('data-table');
+        
+        tbody.innerHTML = '';
+        
+        if(mevcutVeriler.length === 0) {
+            noDataMsg.style.display = 'block';
+            table.style.display = 'none';
+            return;
+        }
+        
+        noDataMsg.style.display = 'none';
+        table.style.display = 'table';
+        
+        mevcutVeriler.forEach(veri => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight:700; color:var(--color2);">${veri.tarih}</td>
+                <td class="${renkSinifiBul(veri.sabah_ac, 'ac')}">${veri.sabah_ac}</td>
+                <td class="${renkSinifiBul(veri.sabah_tok, 'tok')}">${veri.sabah_tok}</td>
+                <td class="${renkSinifiBul(veri.ogle_ac, 'ac')}">${veri.ogle_ac}</td>
+                <td class="${renkSinifiBul(veri.ogle_tok, 'tok')}">${veri.ogle_tok}</td>
+                <td class="${renkSinifiBul(veri.aksam_ac, 'ac')}">${veri.aksam_ac}</td>
+                <td class="${renkSinifiBul(veri.aksam_tok, 'tok')}">${veri.aksam_tok}</td>
+                <td style="font-size:11px; text-align:left; color:var(--color1); max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:0.85;">${veri.not}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function verileriTemizle() {
+        if(confirm("Tüm kayıtlar silinecektir. Emin misiniz?")) {
+            localStorage.removeItem('akilliSekerTakip');
+            tabloyuYenile();
+            seciliTarihDegerleriniGoster();
+            istatistikleriHesapla();
+        }
+    }
+</script>
+</body>
+</html>
